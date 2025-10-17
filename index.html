@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Papelaria Inteligente</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #f5f8ff, #e6efff);
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1a73e8;
+      margin-bottom: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    button {
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #0f5ed8;
+    }
+
+    h2 {
+      color: #333;
+      border-bottom: 2px solid #e0edff;
+      margin-top: 30px;
+    }
+
+    .produto {
+      background: #f9fbff;
+      border: 1px solid #d7e3ff;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .produto strong {
+      color: #1a73e8;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #777;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>📦 Sistema de Controle da Papelaria</h1>
+
+  <div class="container">
+    <h2>Cadastrar Novo Produto</h2>
+    <input type="text" id="codigo" placeholder="Código do produto">
+    <input type="text" id="nome" placeholder="Nome do produto">
+    <input type="number" id="preco" placeholder="Preço (R$)">
+    <input type="number" id="quantidade" placeholder="Quantidade">
+    <button onclick="cadastrarProduto()">Cadastrar Produto</button>
+
+    <h2>Registrar Venda</h2>
+    <input type="text" id="codigoVenda" placeholder="Código do produto">
+    <input type="number" id="quantidadeVenda" placeholder="Quantidade vendida">
+    <button onclick="registrarVenda()">Registrar Venda</button>
+
+    <h2>Atualizar Estoque</h2>
+    <input type="text" id="codigoAtualizar" placeholder="Código do produto">
+    <input type="number" id="quantidadeAtualizar" placeholder="Quantidade a adicionar">
+    <button onclick="atualizarEstoque()">Atualizar Estoque</button>
+
+    <h2>Relatório de Estoque</h2>
+    <button onclick="exibirRelatorio()">Exibir Relatório Atualizado</button>
+    <div id="relatorio" class="relatorio"></div>
+  </div>
+
+  <script>
+    // ================================================
+    // BASE DE DADOS (simulando JSON dentro do código)
+    // ================================================
+    let estoque = [
+      { codigo: "001", nome: "Caderno Universitário 200 folhas", preco: 22.90, quantidade: 15 },
+      { codigo: "002", nome: "Caneta Azul Bic", preco: 2.50, quantidade: 100 },
+      { codigo: "003", nome: "Lápis HB2", preco: 1.75, quantidade: 80 },
+      { codigo: "004", nome: "Borracha Branca", preco: 3.00, quantidade: 60 },
+      { codigo: "005", nome: "Marcador de Texto Amarelo", preco: 5.50, quantidade: 40 }
+    ];
+
+    // ================================================
+    // FUNÇÕES PRINCIPAIS DO SISTEMA
+    // ================================================
+
+    // Exibe o relatório de produtos
+    function exibirRelatorio() {
+      const relatorio = document.getElementById("relatorio");
+      relatorio.innerHTML = "";
+
+      if (estoque.length === 0) {
+        relatorio.innerHTML = "<p class='empty-msg'>Nenhum produto cadastrado.</p>";
+        return;
+      }
+
+      estoque.forEach(produto => {
+        relatorio.innerHTML += `
+          <div class="produto">
+            <strong>${produto.nome}</strong><br>
+            Código: ${produto.codigo}<br>
+            Preço: <strong>R$ ${produto.preco.toFixed(2)}</strong><br>
+            Quantidade em estoque: <strong>${produto.quantidade}</strong>
+          </div>
+        `;
+      });
+    }
+
+    // Cadastra novo produto
+    function cadastrarProduto() {
+      const codigo = document.getElementById("codigo").value;
+      const nome = document.getElementById("nome").value;
+      const preco = parseFloat(document.getElementById("preco").value);
+      const quantidade = parseInt(document.getElementById("quantidade").value);
+
+      if (!codigo || !nome || isNaN(preco) || isNaN(quantidade)) {
+        alert("Preencha todos os campos corretamente!");
+        return;
+      }
+
+      if (estoque.some(p => p.codigo === codigo)) {
+        alert("⚠️ Produto já cadastrado!");
+        return;
+      }
+
+      estoque.push({ codigo, nome, preco, quantidade });
+      alert(`✅ Produto "${nome}" cadastrado com sucesso!`);
+      limparCampos();
+      exibirRelatorio();
+    }
+
+    // Atualiza o estoque de um produto
+    function atualizarEstoque() {
+      const codigo = document.getElementById("codigoAtualizar").value;
+      const qtd = parseInt(document.getElementById("quantidadeAtualizar").value);
+
+      const produto = estoque.find(p => p.codigo === codigo);
+
+      if (!produto) {
+        alert("❌ Produto não encontrado!");
+        return;
+      }
+
+      produto.quantidade += qtd;
+      alert(`🔄 Estoque atualizado! Nova quantidade: ${produto.quantidade}`);
+      exibirRelatorio();
+    }
+
+    // Registra venda e atualiza o estoque
+    function registrarVenda() {
+      const codigo = document.getElementById("codigoVenda").value;
+      const qtdVenda = parseInt(document.getElementById("quantidadeVenda").value);
+
+      const produto = estoque.find(p => p.codigo === codigo);
+
+      if (!produto) {
+        alert("❌ Produto não encontrado!");
+        return;
+      }
+
+      if (qtdVenda > produto.quantidade) {
+        alert("⚠️ Estoque insuficiente!");
+        return;
+      }
+
+      produto.quantidade -= qtdVenda;
+      const total = qtdVenda * produto.preco;
+      alert(`💰 Venda registrada com sucesso!\nTotal: R$ ${total.toFixed(2)}`);
+      exibirRelatorio();
+    }
+
+    // Limpa os campos após cadastro
+    function limparCampos() {
+      document.getElementById("codigo").value = "";
+      document.getElementById("nome").value = "";
+      document.getElementById("preco").value = "";
+      document.getElementById("quantidade").value = "";
+    }
+
+    // Exibe relatório ao carregar a página
+    window.onload = exibirRelatorio;
+  </script>
+</body>
+</html>
